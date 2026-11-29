@@ -1,0 +1,58 @@
+@startuml Use Cases Overview
+left to right direction
+
+actor "Learner" as learner
+actor "AI Service\n(Claude Code / DeepSeek)" as ai
+
+rectangle "Practica Lab" {
+    package "Domains and Knowledge" {
+        usecase "UC-001\nManage Domains" as UC001
+        usecase "UC-002\nUpload Source Document" as UC002
+        usecase "UC-003\nManage Rules" as UC003
+        usecase "UC-004\nOrganize Topics" as UC004
+        usecase "UC-015\nInstall Domain Pack" as UC015
+    }
+
+    package "Generation Run" {
+        usecase "UC-005\nRun Generation" as UC005
+        usecase "UC-006\nTrack Generation Queue" as UC006
+        usecase "UC-007\nChoose AI Service" as UC007
+    }
+
+    package "Learning and Practice" {
+        usecase "UC-008\nStudy Lesson" as UC008
+        usecase "UC-009\nAsk About Lesson" as UC009
+        usecase "UC-010\nPractice Objective Exercises" as UC010
+        usecase "UC-011\nWrite Essay Exercise" as UC011
+        usecase "UC-012\nReview Scheduled Topics" as UC012
+        usecase "UC-013\nView Learning Progress" as UC013
+        usecase "UC-014\nExport Learning Data" as UC014
+    }
+}
+
+learner --> UC001
+learner --> UC002
+learner --> UC003
+learner --> UC004
+learner --> UC015
+learner --> UC005
+learner --> UC006
+learner --> UC007
+learner --> UC008
+learner --> UC010
+learner --> UC011
+learner --> UC012
+learner --> UC013
+learner --> UC014
+
+UC005 --> ai
+
+UC009 .> UC008 : <<extend>>
+
+note right of UC005
+  The AI assistant runs only here (C-013):
+  it processes every request in the generation queue
+  created by UC-002, UC-008, UC-009, and UC-011.
+end note
+
+@enduml
