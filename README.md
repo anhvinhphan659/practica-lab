@@ -9,3 +9,4 @@ A personal self-study lab: it turns the books of a domain into rules, lessons, a
 - [Glossary](docs/glossary.md)
 - [Use case diagram](docs/use_cases.puml)
 - [Open questions](docs/open_questions.md)
+- [Stack](docs/architecture/stack.md)

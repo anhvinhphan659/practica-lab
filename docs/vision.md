@@ -27,7 +27,7 @@ One learner — the owner of the system — who studies several domains for pers
 - **Grounded in the learner's sources.** Every rule and every lesson section points back to an excerpt of a book the learner chose.
 - **Rules decide, AI explains.** Objective answers are computed and graded by the rule engine, never guessed by the AI assistant.
 - **The learner stays in control.** Only rules the learner accepted reach lessons and exercises; the learner decides when the AI assistant runs.
-- **Private by design.** The system runs on the learner's own computer or behind a VPN; the books never leave it except as excerpts sent to the chosen AI service.
+- **Private by design.** The system is hosted on Cloudflare behind Cloudflare Access, so only the learner can reach it; the books are never published and leave it only as excerpts sent to the chosen AI service.
 - **Open to new domains.** A new domain is added by installing a domain pack, without changing the core.
 
 ## Goals of the First Release

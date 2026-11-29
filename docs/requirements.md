@@ -1,7 +1,7 @@
 # Requirements Catalog — Practica Lab
 
 **Source:** [docs/vision.md](vision.md)  
-**Scope of the first release:** one learner, a web application without login, running on the learner's own computer or on a private server reached through a VPN. Lessons and exercises are produced by the rule engine of a domain pack together with the AI assistant from the source documents the learner uploads. The AI assistant does not work in real time: all its work sits in the generation queue and is processed in a generation run the learner starts. The content of individual domain packs is specified when the domain pack is implemented and is not part of this catalog.  
+**Scope of the first release:** one learner, a web application on Cloudflare protected by Cloudflare Access, with a generation run started as a command on the learner's computer. Lessons and exercises are produced by the rule engine of a domain pack together with the AI assistant from the source documents the learner uploads. The AI assistant does not work in real time: all its work sits in the generation queue and is processed in a generation run the learner starts. The content of individual domain packs is specified when the domain pack is implemented and is not part of this catalog.  
 
 ## Functional Requirements (FR)
 
@@ -61,7 +61,7 @@
 
 | ID     | Title                     | User Story                                                                                                                                              | Priority | Status |
 |--------|---------------------------|---------------------------------------------------------------------------------------------------------------------------------------------------------|----------|--------|
-| FR-028 | Start Generation Run      | As a learner, I want to start a generation run that processes the generation queue with a button on the web page or with a command so that I decide when the AI assistant works. | High     | Open   |
+| FR-028 | Start Generation Run      | As a learner, I want to start a generation run with a command on my computer that processes the generation queue so that I decide when the AI assistant works. | High     | Open   |
 | FR-029 | Show Generation Queue     | As a learner, I want to see the requests waiting in the generation queue so that I know what the next generation run will do.                         | Medium   | Open   |
 | FR-030 | Show Generation Result    | As a learner, I want to see which requests of the last generation run succeeded and which failed with the reason so that I can rerun exactly the failed part. | Medium   | Open   |
 | FR-031 | Choose AI Service         | As a learner, I want to choose Claude Code on my computer or the DeepSeek API as the AI service of the generation run so that I can use the service I already have. | High     | Open   |
@@ -83,14 +83,14 @@
 | NFR-005 | No AI Calls While Learning         | Reading lessons and practicing exercises make 0 calls to the AI assistant outside a generation run.                                                             | Performance     | High     | Open     |
 | NFR-006 | Source Document Size               | The system accepts source documents of up to 50 MB per file.                                                                                                    | Scalability     | Medium   | Open     |
 | NFR-007 | Library Size                       | The system stores at least 200 source documents while NFR-001 is still met.                                                                                     | Scalability     | Low      | Open     |
-| NFR-008 | Transport Encryption               | All connections use HTTPS with TLS 1.2 or higher; HTTP requests are redirected to HTTPS.                                                                       | Security        | High     | Rejected |
+| NFR-008 | Transport Encryption               | All connections use HTTPS; HTTP requests are redirected to HTTPS. | Security        | High | Open |
 | NFR-009 | Password Storage                   | Passwords are stored only as Argon2id or bcrypt hashes with a cost of at least 12.                                                                              | Security        | High     | Rejected |
 | NFR-010 | Brute-Force Protection             | After 5 failed logins in a row, login is locked for 15 minutes.                                                                                                 | Security        | High     | Rejected |
 | NFR-011 | Session Expiry                     | A login session expires after 30 days without activity.                                                                                                         | Security        | Medium   | Rejected |
-| NFR-012 | Learning Data Protection           | 100% of requests from addresses outside localhost and the configured VPN address range are refused.                                                            | Security        | High     | Open     |
-| NFR-013 | API Key Protection                 | The DeepSeek API key exists only in the configuration of the machine running the system: 0 occurrences in code, files, or responses sent to the browser.        | Security        | High     | Open     |
+| NFR-012 | Learning Data Protection           | 100% of requests without a Cloudflare Access identity of the learner are refused. | Security        | High     | Open     |
+| NFR-013 | API Key Protection                 | The DeepSeek API key exists only in the configuration of the learner's computer that runs the generation run: 0 occurrences in the repository, the hosted application, or responses sent to the browser. | Security        | High     | Open     |
 | NFR-014 | Availability                       | The system is available 99% of the time each month.                                                                                                             | Availability    | Medium   | Rejected |
-| NFR-015 | Automatic Backup                   | The database and the source documents are backed up automatically on every day the system runs; the 30 most recent backups are kept.                            | Availability    | High     | Open     |
+| NFR-015 | Point-in-Time Recovery | The database can be restored to any minute of the last 7 days, and every source document file is kept until the learner removes it. | Availability    | High     | Open     |
 | NFR-016 | Restore Time                       | The system can be restored from the most recent backup within 1 hour.                                                                                           | Availability    | Medium   | Open     |
 | NFR-017 | Phone Screen                       | Every page can be used at a screen width of 360 px or more without horizontal scrolling.                                                                        | Usability       | High     | Open     |
 | NFR-018 | Lesson Citations                   | 100% of the sections of every lesson have at least one citation of an accepted rule or of an excerpt of a source document.                                     | Maintainability | High     | Open     |
@@ -103,7 +103,7 @@
 | ID    | Title                            | Constraint                                                                                                                                          | Category    | Priority | Status   |
 |-------|----------------------------------|-----------------------------------------------------------------------------------------------------------------------------------------------------|-------------|----------|----------|
 | C-001 | Single Learner                   | The system serves exactly one learner; it has no accounts, no login, and no sign-up.                                                                | Business    | High     | Open     |
-| C-002 | Self-Hosted Web Application      | The system is a web application that runs mainly on the learner's own computer and can run on a private server; the learner uses it in a browser.  | Technical   | High     | Open     |
+| C-002 | Cloudflare Web Application | The system is a Next.js web application hosted on Cloudflare Workers; the generation run is a command on the learner's computer. | Technical   | High     | Open     |
 | C-003 | Browsers                         | The interface supports Chrome, Firefox, Safari, and Edge on desktop and Safari on iOS and Chrome on Android, each in its 2 latest versions.         | Technical   | High     | Open     |
 | C-004 | AI Service                       | The AI assistant runs through Claude Code on the learner's computer or through the DeepSeek API.                                                   | Technical   | High     | Open     |
 | C-005 | AI Cost                          | The cost of the AI service does not exceed 10 USD per month.                                                                                        | Business    | High     | Deferred |
@@ -112,6 +112,6 @@
 | C-008 | Interface Language               | The interface and the content the AI assistant writes are in Vietnamese.                                                                            | Business    | High     | Open     |
 | C-009 | Grading by the Rule Engine       | Objective exercises created by an exercise generator are graded only by the rule engine, never by the AI assistant.                                 | Technical   | High     | Open     |
 | C-010 | PDF With Text Layer              | Only PDFs with a text layer are indexed; a PDF that holds only scanned images is refused at upload.                                                 | Technical   | Medium   | Open     |
-| C-011 | Access Through a Private Network | The system is reachable only from the machine it runs on or through a VPN; it is never exposed publicly on the Internet.                            | Operational | High     | Open     |
-| C-012 | Database                         | Data is stored in SQLite (a single file); no separate database server is needed.                                                                    | Technical   | Medium   | Open     |
+| C-011 | Access Through Cloudflare Access | The system is reachable only after Cloudflare Access confirms the learner's identity; no page, file, or API answers anyone else. | Operational | High     | Open     |
+| C-012 | Data Storage | Data is stored in Cloudflare D1 and source document files in Cloudflare R2. | Technical   | Medium   | Open     |
 | C-013 | No Real-Time AI                  | The AI assistant runs only in a generation run the learner starts; it never runs on a schedule or while the learner reads a lesson or practices an exercise. | Technical   | High     | Open     |
